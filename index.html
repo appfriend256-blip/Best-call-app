@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ফ্রি কল - Connect Now</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        body { background-color: #0b1120; color: white; font-family: 'Segoe UI', sans-serif; }
+        .call-screen { position: fixed; inset: 0; background: linear-gradient(to bottom, #1e3a8a, #000); z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 50px 20px; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. হোম স্ক্রিন -->
+    <div id="home-screen" class="p-6">
+        <div class="flex justify-between items-center mb-10">
+            <h1 class="text-3xl font-bold text-blue-400">ফ্রি কল</h1>
+            <img src="38423.png" class="w-12 h-12 rounded-full border-2 border-blue-500">
+        </div>
+        <div id="user-list" class="space-y-4"></div>
+    </div>
+
+    <!-- 2. কলিং ইন্টারফেস (সাধারণ ফোনের মতো) -->
+    <div id="call-screen" class="call-screen">
+        <div class="text-center mt-20">
+            <h2 id="remote-name" class="text-4xl font-bold">নাম</h2>
+            <p id="call-timer" class="text-blue-300 text-xl font-mono">কানেক্টিং...</p>
+        </div>
+        
+        <div class="flex justify-center gap-8 mb-20">
+            <button onclick="toggleMute()" class="w-16 h-16 bg-gray-700 rounded-full"><i class="fa fa-microphone"></i></button>
+            <button onclick="endCall()" class="w-20 h-20 bg-red-600 rounded-full"><i class="fa fa-phone-slash text-3xl"></i></button>
+            <button onclick="toggleSpeaker()" class="w-16 h-16 bg-gray-700 rounded-full"><i class="fa fa-volume-high"></i></button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/7.20.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/7.20.0/firebase-database.js"></script>
+    
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDb6B5ApA4W-wwk9tuoyl2rBkxpUideN2s",
+            databaseURL: "https://business-mart-ce95b-default-rtdb.firebaseio.com",
+            projectId: "business-mart-ce95b"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // অডিও হ্যান্ডলিং
+        let localStream, peerConnection;
+        let isMuted = false;
+
+        async function startCall(targetId, targetName) {
+            document.getElementById('call-screen').style.display = 'flex';
+            document.getElementById('remote-name').innerText = targetName;
+            
+            // মাইক্রোফোন এক্সেস
+            localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            
+            // কল টাইমার শুরু
+            let seconds = 0;
+            setInterval(() => {
+                seconds++;
+                let min = Math.floor(seconds/60);
+                let sec = seconds % 60;
+                document.getElementById('call-timer').innerText = `${min}:${sec < 10 ? '0'+sec : sec}`;
+            }, 1000);
+        }
+
+        function endCall() {
+            document.getElementById('call-screen').style.display = 'none';
+            if(localStream) localStream.getTracks().forEach(track => track.stop());
+            location.reload();
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            localStream.getAudioTracks()[0].enabled = !isMuted;
+            alert(isMuted ? "মিউট অন" : "মিউট অফ");
+        }
+
+        function toggleSpeaker() {
+            alert("স্পিকার মোড অন");
+        }
+    </script>
+</body>
+</html>
